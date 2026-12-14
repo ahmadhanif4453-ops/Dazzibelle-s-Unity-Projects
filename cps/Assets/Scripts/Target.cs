@@ -43,21 +43,25 @@ public class Target : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (gameManager.isGameActive)
         {
-            Debug.Log("Mouse telah di klik!");
-            Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
-            Debug.DrawRay(ray.origin, ray.direction * 100f, Color.red, 2f);
-            if(Physics.Raycast(ray, out RaycastHit hit))
+            if (Mouse.current.leftButton.wasPressedThisFrame)
             {
-                if(hit.transform == transform)
+                Debug.Log("Mouse telah di klik!");
+                Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+                Debug.DrawRay(ray.origin, ray.direction * 100f, Color.red, 2f);
+                if(Physics.Raycast(ray, out RaycastHit hit))
                 {
-                    Destroy(gameObject);
-                    Instantiate(explosionParticle, transform.position, explosionParticle.transform.rotation);
-                    gameManager.UpdateScore(pointValue);
+                    if(hit.transform == transform)
+                    {
+                        Destroy(gameObject);
+                        Instantiate(explosionParticle, transform.position, explosionParticle.transform.rotation);
+                        gameManager.UpdateScore(pointValue);
+                    }
                 }
             }
         }
+        
     }
 
     private void OnTriggerEnter(Collider other)
@@ -65,6 +69,11 @@ public class Target : MonoBehaviour
         if(other.CompareTag("Destroy Zone"))
         {
             Destroy(gameObject);
+            if(!gameObject.CompareTag("Bad"))
+            {
+                gameManager.GameOver();
+            }
         }
+        
     }
 }

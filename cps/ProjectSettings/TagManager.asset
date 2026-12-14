@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - Destroy Zone
+  - Bad
   layers:
   - Default
   - TransparentFX

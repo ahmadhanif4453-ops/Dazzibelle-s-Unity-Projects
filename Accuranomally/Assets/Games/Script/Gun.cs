@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-//halo
+
 public class Gun : MonoBehaviour
 {
     [Header("References")]

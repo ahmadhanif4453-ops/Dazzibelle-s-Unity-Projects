@@ -3,8 +3,8 @@ using UnityEngine.SceneManagement;
 
 public class MainMenuManager : MonoBehaviour
 {
-    [Header("Scene Gameplay")]
-    public string firstLevelScene = "Level1";
+    [Header("Scene Menu")]
+    public string levelSelectScene = "LevelSelect"; 
 
     [Header("Popup Panels")]
     public GameObject optionsPanel;
@@ -12,7 +12,7 @@ public class MainMenuManager : MonoBehaviour
 
     void Start()
     {
-        // Pastikan kursor selalu muncul dan game tidak dalam kondisi pause
+        
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         Time.timeScale = 1f;
@@ -23,7 +23,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void StartGame()
     {
-        SceneManager.LoadScene(firstLevelScene);
+        SceneManager.LoadScene(levelSelectScene);
     }
 
     public void OpenOptions()

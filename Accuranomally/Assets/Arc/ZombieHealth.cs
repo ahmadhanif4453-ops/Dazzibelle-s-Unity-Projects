@@ -8,6 +8,10 @@ public class ZombieHealth : MonoBehaviour
     private int currentHealth;
     private bool isDead = false;
 
+    [Header("Efek Kematian")]
+    public GameObject deathParticlePrefab;
+    public Vector3 particleOffset = new Vector3(0f, 1f, 0f);
+
     private Animator animator;
     private NavMeshAgent agent;
     private ZombieAI zombieAI;
@@ -27,7 +31,6 @@ public class ZombieHealth : MonoBehaviour
         if (isDead) return;
 
         currentHealth -= damage;
-        Debug.Log("Zombie tertembak! Sisa HP: " + currentHealth);
 
         if (currentHealth <= 0)
         {
@@ -39,23 +42,21 @@ public class ZombieHealth : MonoBehaviour
     {
         isDead = true;
 
+        
+        GetComponent<ZombieAudio>()?.PlayDeathSound();
+
+        
+        if (deathParticlePrefab != null)
+        {
+            GameObject fx = Instantiate(deathParticlePrefab, transform.position + particleOffset, Quaternion.identity);
+            Destroy(fx, 2f);
+        }
+
+    
         if (zombieAI != null) zombieAI.enabled = false;
         if (agent != null) agent.enabled = false;
         if (zombieCollider != null) zombieCollider.enabled = false;
 
-        
-
-        
         Destroy(gameObject, 0.2f);
-    }
-
-
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (collision.gameObject.CompareTag("Bullet"))
-        {
-            TakeDamage(1);
-            Destroy(collision.gameObject);
-        }
     }
 }

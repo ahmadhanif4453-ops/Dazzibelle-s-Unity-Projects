@@ -76,7 +76,12 @@ public class ZombieAI : MonoBehaviour
         lastAttackTime = Time.time;
         animator.SetTrigger("Attack");
 
-        
+        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+        if (playerHealth != null)
+        {
+            playerHealth.TakeDamage(attackDamage);
+        }
+
         Debug.Log("Zombie menyerang pemain! -" + attackDamage + " HP");
         
         

@@ -1,18 +1,36 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
 
 public class Gun : MonoBehaviour
 {
     [Header("References")]
     public Camera aimCamera;
-    public Transform muzzle;              // the Muzzle child of the rifle
-    public LayerMask hitMask = ~0;        // exclude the Player layer
+    public Transform muzzle;
+    public LayerMask hitMask = ~0;
 
     [Header("Shooting")]
     public float range = 100f;
-    public float fireRate = 8f;           // shots per second
+    public float fireRate = 8f;
     public int damage = 10;
+
+    [Header("Reload & Ammo (Unlimited Reserve)")]
+    public int magazineSize = 20;
+    public int currentAmmo;
+    public float reloadTime = 1.5f;
+    public bool autoReloadWhenEmpty = true; 
+    public AudioClip reloadSound;
+    public TextMeshProUGUI ammoText;        
+
+    [Header("Reload Bar UI")]
+    public Slider reloadBar;                
+
+    [Header("Reload Animation")]
+    public Animator playerAnimator;         
+    public string reloadBoolName = "IsReloading";
 
     [Header("Tracer")]
     public Color tracerColor = new Color(1f, 0.8f, 0.25f);
@@ -26,16 +44,21 @@ public class Gun : MonoBehaviour
     public float flashTime = 0.05f;
 
     [Header("Extras")]
-    public float recoil = 0.04f;          // metres of kick
-    public AudioClip shotSound;           // optional
-    public Material effectMaterial;       // optional, an Unlit material with a white base colour
+    public float recoil = 0.04f;
+    public AudioClip shotSound;
+    public Material effectMaterial;
 
     Material tracerMat, flashMat;
     Transform flash;
     Light flashLight;
     AudioSource audioSource;
+    PlayerHealth playerHealth;
+    Coroutine reloadCoroutine;
     Vector3 kickOffset;
     float nextShot, flashOff, kick;
+    bool isReloading = false;
+
+    public bool IsReloading => isReloading;
 
     void Start()
     {
@@ -44,44 +67,109 @@ public class Gun : MonoBehaviour
         BuildFlash();
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
+
+        playerHealth = GetComponentInParent<PlayerHealth>();
+
+        if (aimCamera == null)
+        {
+            aimCamera = Camera.main;
+        }
+
+        if (playerAnimator == null && playerHealth != null)
+        {
+            playerAnimator = playerHealth.playerAnimator;
+        }
+        if (playerAnimator == null)
+        {
+            playerAnimator = GetComponentInParent<Animator>();
+        }
+
+        if (reloadBar != null)
+        {
+            reloadBar.minValue = 0f;
+            reloadBar.maxValue = 1f;
+            reloadBar.value = 0f;
+            reloadBar.interactable = false;
+            reloadBar.gameObject.SetActive(false);
+        }
+
+        currentAmmo = magazineSize;
+        UpdateAmmoUI();
     }
 
-    // LateUpdate runs after the animation, so the muzzle is in its final position
+    void OnDisable()
+    {
+        if (isReloading) CancelReload();
+    }
+
     void LateUpdate()
     {
-        transform.localPosition -= kickOffset;     // undo last frame's recoil
+        transform.localPosition -= kickOffset;
         kickOffset = Vector3.zero;
         kick = Mathf.MoveTowards(kick, 0f, Time.deltaTime * 0.5f);
 
-        bool firing = Mouse.current != null && Mouse.current.leftButton.isPressed;
-        if (firing && Time.time >= nextShot)
+        bool isDead = playerHealth != null && playerHealth.IsDead;
+        bool isPaused = Time.timeScale == 0f;
+
+        
+        if (isDead && isReloading)
         {
-            nextShot = Time.time + 1f / fireRate;
-            Shoot();
+            CancelReload();
         }
 
-        if (kick > 0f)
+        
+        bool pressedReload = !isDead && !isPaused && !isReloading
+            && currentAmmo < magazineSize
+            && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
+
+        if (pressedReload)
+        {
+            StartReload();
+        }
+
+        
+        bool firing = !isDead && !isPaused && !isReloading
+            && Mouse.current != null && Mouse.current.leftButton.isPressed;
+
+        if (firing && Time.time >= nextShot)
+        {
+            if (currentAmmo > 0)
+            {
+                nextShot = Time.time + 1f / fireRate;
+                Shoot();
+            }
+            else
+            {
+                StartReload();
+            }
+        }
+
+        if (kick > 0f && aimCamera != null)
         {
             Vector3 back = -aimCamera.transform.forward * kick;
             kickOffset = transform.parent != null ? transform.parent.InverseTransformVector(back) : back;
             transform.localPosition += kickOffset;
         }
 
-        bool showFlash = Time.time < flashOff;
-        flash.gameObject.SetActive(showFlash);
-        if (showFlash) flash.position = muzzle.position;
+        if (flash != null)
+        {
+            bool showFlash = !isDead && Time.time < flashOff;
+            flash.gameObject.SetActive(showFlash);
+            if (showFlash) flash.position = muzzle.position;
+        }
     }
 
     void Shoot()
     {
-        // 1. find what the crosshair points at
+        currentAmmo--;
+        UpdateAmmoUI();
+
         Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         float skip = Mathf.Max(0f, Vector3.Dot(muzzle.position - ray.origin, ray.direction));
         Ray aim = new Ray(ray.GetPoint(skip), ray.direction);
         Vector3 target = Physics.Raycast(aim, out RaycastHit aimHit, range, hitMask, QueryTriggerInteraction.Ignore)
             ? aimHit.point : aim.GetPoint(range);
 
-        // 2. fire from the muzzle toward that point
         Vector3 direction = (target - muzzle.position).normalized;
         float length = Vector3.Distance(muzzle.position, target) + 0.1f;
         Vector3 end = target;
@@ -92,13 +180,100 @@ public class Gun : MonoBehaviour
             StartCoroutine(Impact(hit.point + hit.normal * 0.03f));
         }
 
-        // 3. effects
         StartCoroutine(Tracer(muzzle.position, end));
         flashOff = Time.time + flashTime;
         flash.rotation = Random.rotation;
         flash.localScale = Vector3.one * Random.Range(0.8f, 1.3f);
         kick = recoil;
         if (shotSound != null) audioSource.PlayOneShot(shotSound);
+
+        if (currentAmmo <= 0 && autoReloadWhenEmpty)
+        {
+            StartReload();
+        }
+    }
+
+    void StartReload()
+    {
+        if (isReloading) return;
+        reloadCoroutine = StartCoroutine(Reload());
+    }
+
+    void CancelReload()
+    {
+        if (reloadCoroutine != null)
+        {
+            StopCoroutine(reloadCoroutine);
+            reloadCoroutine = null;
+        }
+        isReloading = false;
+        SetReloadAnimation(false);
+        HideReloadBar();
+        UpdateAmmoUI();
+    }
+
+    IEnumerator Reload()
+    {
+        isReloading = true;
+        SetReloadAnimation(true);
+        UpdateAmmoUI();
+
+        if (reloadBar != null)
+        {
+            reloadBar.value = 0f;
+            reloadBar.gameObject.SetActive(true);
+        }
+
+        if (reloadSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(reloadSound);
+        }
+
+        if (reloadTime > 0f)
+        {
+            float elapsed = 0f;
+            while (elapsed < reloadTime)
+            {
+                elapsed += Time.deltaTime;
+                if (reloadBar != null)
+                {
+                    reloadBar.value = Mathf.Clamp01(elapsed / reloadTime);
+                }
+                yield return null;
+            }
+        }
+
+        currentAmmo = magazineSize;
+        isReloading = false;
+        reloadCoroutine = null;
+        SetReloadAnimation(false);
+        HideReloadBar();
+        UpdateAmmoUI();
+    }
+
+    void HideReloadBar()
+    {
+        if (reloadBar != null)
+        {
+            reloadBar.value = 0f;
+            reloadBar.gameObject.SetActive(false);
+        }
+    }
+
+    void SetReloadAnimation(bool state)
+    {
+        if (playerAnimator != null && !string.IsNullOrEmpty(reloadBoolName))
+        {
+            playerAnimator.SetBool(reloadBoolName, state);
+        }
+    }
+
+    void UpdateAmmoUI()
+    {
+        if (ammoText == null) return;
+
+        
+        ammoText.text = currentAmmo.ToString();
     }
 
     IEnumerator Tracer(Vector3 start, Vector3 end)
@@ -141,7 +316,7 @@ public class Gun : MonoBehaviour
     void BuildFlash()
     {
         flash = new GameObject("MuzzleFlash").transform;
-        for (int i = 0; i < 3; i++)   // three crossed blocks make a star shape
+        for (int i = 0; i < 3; i++)
         {
             Transform part = MakeCube("FlashPart", flash, flashMat).transform;
             Vector3 size = Vector3.one * flashSize * 0.35f;
@@ -161,7 +336,7 @@ public class Gun : MonoBehaviour
         GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
         cube.name = label;
         Collider col = cube.GetComponent<Collider>();
-        col.enabled = false;               // effects must not block bullets
+        col.enabled = false;
         Destroy(col);
         cube.transform.SetParent(parent, false);
         Renderer rend = cube.GetComponent<Renderer>();

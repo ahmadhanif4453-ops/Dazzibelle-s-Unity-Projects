@@ -6,14 +6,18 @@ public class WolfAI : MonoBehaviour
     public Transform player;
 
     [Header("Koreksi Arah Model")]
-    [Tooltip("Ubah ke 90, -90, atau 180 jika kepala serigala menghadap arah yang salah")]
+    [Tooltip("Ubah ke 90, -90, 180, atau sudut lain jika moncong serigala tidak sejajar dengan garis biru muda di Scene View")]
     public float rotationOffsetY = 0f;
 
     [Header("Pergerakan")]
     public float moveSpeed = 3.5f;
     public float rotationSpeed = 5f;
-    public float detectionRange = 15f; // Jarak mulai mengejar
-    public float attackRange = 2f;     // Jarak mulai menyerang
+    public float attackRotationSpeed = 12f;      // Kecepatan putar lebih cepat saat di jarak serang
+    [Range(1f, 90f)]
+    public float attackAngleThreshold = 15f;     // Maksimal selisih sudut sebelum boleh menyerang
+    public bool snapFaceOnAttack = true;         // Langsung kunci arah hadap tepat saat menyerang
+    public float detectionRange = 15f;           // Jarak mulai mengejar
+    public float attackRange = 1.2f;             // Jarak mulai menyerang
 
     [Header("Serangan")]
     public int damage = 1;
@@ -28,6 +32,28 @@ public class WolfAI : MonoBehaviour
     [Header("Animasi (Opsional)")]
     public Animator animator;
 
+    [Header("Suara (Audio)")]
+    [Tooltip("Boleh dikosongkan, script akan mencari atau membuat AudioSource otomatis")]
+    public AudioSource audioSource;
+    public AudioClip attackSound;
+    [Range(0f, 1f)] public float attackVolume = 1f;
+
+    public AudioClip idleSound;
+    [Range(0f, 1f)] public float idleVolume = 0.6f;
+    [Tooltip("Jeda minimal antar suara idle (isi 0 bersama Max jika ingin loop terus)")]
+    public float idleMinInterval = 3f;
+    [Tooltip("Jeda maksimal antar suara idle (detik)")]
+    public float idleMaxInterval = 7f;
+    [Tooltip("Centang jika suara idle hanya boleh bunyi saat belum mengejar player")]
+    public bool onlyPlayIdleWhenNotChasing = false;
+
+    [Header("Pengaturan Audio 3D")]
+    public bool use3DAudio = true;
+    public float maxAudioDistance = 20f;
+
+    private float nextIdleSoundTime = 0f;
+    private PlayerHealth playerHealth;
+
     void Start()
     {
         currentHealth = maxHealth;
@@ -41,25 +67,69 @@ public class WolfAI : MonoBehaviour
                 player = playerObj.transform;
             }
         }
+
+        if (player != null)
+        {
+            playerHealth = GetPlayerHealth(player);
+        }
+
+        // Setup AudioSource otomatis
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+            }
+        }
+
+        audioSource.playOnAwake = false;
+        audioSource.loop = false;
+        audioSource.volume = 1f;
+        audioSource.spatialBlend = use3DAudio ? 1f : 0f;
+        audioSource.minDistance = 2f;
+        audioSource.maxDistance = maxAudioDistance;
+
+        // Acak jeda awal agar semua wolf yang spawn tidak bersuara bersamaan
+        float maxDelay = Mathf.Max(0f, Mathf.Max(idleMinInterval, idleMaxInterval));
+        nextIdleSoundTime = Time.time + (maxDelay > 0f ? Random.Range(0f, Mathf.Min(2f, maxDelay)) : 0f);
     }
 
     void Update()
     {
-        if (isDead || player == null) return;
+        if (isDead || player == null || Time.timeScale == 0f) return;
 
-        float distance = Vector3.Distance(transform.position, player.position);
+        if (playerHealth != null && playerHealth.IsDead)
+        {
+            if (animator != null)
+            {
+                animator.SetBool("IsRunning", false);
+            }
+            if (audioSource != null)
+            {
+                audioSource.Stop();
+            }
+            return;
+        }
+
+        // Hitung jarak mendatar (X-Z) agar perbedaan tinggi model tidak menambah jarak serang
+        Vector3 toPlayer = player.position - transform.position;
+        toPlayer.y = 0f;
+        float distance = toPlayer.magnitude;
+        bool isChasing = distance <= detectionRange;
 
         // Jika player dalam jangkauan deteksi
-        if (distance <= detectionRange)
+        if (isChasing)
         {
-            // Putar arah Wolf menghadap Player (hanya sumbu Y agar tidak miring)
-            Vector3 direction = (player.position - transform.position).normalized;
-            direction.y = 0;
+            Vector3 direction = distance > 0.001f ? toPlayer / distance : Vector3.zero;
+            Quaternion targetRotation = transform.rotation;
 
+            // Putar arah Wolf menghadap Player (hanya sumbu Y agar tidak miring)
             if (direction != Vector3.zero)
             {
-                Quaternion lookRotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0, rotationOffsetY, 0);
-                transform.rotation = Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * rotationSpeed);
+                targetRotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0f, rotationOffsetY, 0f);
+                float currentRotSpeed = distance <= attackRange ? attackRotationSpeed : rotationSpeed;
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * currentRotSpeed);
             }
 
             // Jika belum sampai jarak serang, bergerak maju mengejar player
@@ -74,14 +144,21 @@ public class WolfAI : MonoBehaviour
             }
             else
             {
-                // Sudah di jarak serang -> berhenti dan serang
+                // Sudah di jarak serang -> berhenti, pastikan sudah menghadap player sebelum menyerang
                 if (animator != null)
                 {
                     animator.SetBool("IsRunning", false);
                 }
 
-                if (Time.time >= nextAttackTime)
+                float angleToPlayer = direction != Vector3.zero ? Vector3.Angle(GetFacingDirection(), direction) : 0f;
+
+                if (Time.time >= nextAttackTime && angleToPlayer <= attackAngleThreshold)
                 {
+                    if (snapFaceOnAttack && direction != Vector3.zero)
+                    {
+                        transform.rotation = targetRotation;
+                    }
+
                     Attack();
                     nextAttackTime = Time.time + attackCooldown;
                 }
@@ -94,6 +171,47 @@ public class WolfAI : MonoBehaviour
                 animator.SetBool("IsRunning", false);
             }
         }
+
+        // Dipanggil setelah logika Attack agar suara idle tidak menimpa suara serangan
+        HandleIdleSound(isChasing);
+    }
+
+    Vector3 GetFacingDirection()
+    {
+        Vector3 facing = (transform.rotation * Quaternion.Euler(0f, -rotationOffsetY, 0f)) * Vector3.forward;
+        facing.y = 0f;
+        return facing.normalized;
+    }
+
+    void HandleIdleSound(bool isChasing)
+    {
+        if (idleSound == null || audioSource == null) return;
+        if (onlyPlayIdleWhenNotChasing && isChasing) return;
+
+        if (Time.time >= nextIdleSoundTime && !audioSource.isPlaying)
+        {
+            audioSource.pitch = Random.Range(0.92f, 1.08f);
+            audioSource.PlayOneShot(idleSound, idleVolume);
+            ScheduleNextIdle();
+        }
+    }
+
+    void PlayAttackSound()
+    {
+        if (attackSound == null || audioSource == null) return;
+
+        // Hentikan suara idle yang sedang berbunyi agar suara serangan terdengar jelas
+        audioSource.Stop();
+        audioSource.pitch = Random.Range(0.95f, 1.05f);
+        audioSource.PlayOneShot(attackSound, attackVolume);
+        ScheduleNextIdle();
+    }
+
+    void ScheduleNextIdle()
+    {
+        float minDelay = Mathf.Max(0f, Mathf.Min(idleMinInterval, idleMaxInterval));
+        float maxDelay = Mathf.Max(minDelay, Mathf.Max(idleMinInterval, idleMaxInterval));
+        nextIdleSoundTime = Time.time + Random.Range(minDelay, maxDelay);
     }
 
     void Attack()
@@ -103,16 +221,32 @@ public class WolfAI : MonoBehaviour
             animator.SetTrigger("Attack");
         }
 
-        // Contoh memanggil fungsi TakeDamage di script PlayerHealth (jika ada)
-        /*
-        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+        PlayAttackSound();
+
+        if (playerHealth == null && player != null)
+        {
+            playerHealth = GetPlayerHealth(player);
+        }
+
         if (playerHealth != null)
         {
             playerHealth.TakeDamage(damage);
+            Debug.Log("Wolf menyerang Player! Damage: " + damage);
         }
-        */
+        else
+        {
+            Debug.LogWarning("Komponen PlayerHealth tidak ditemukan pada objek Player!");
+        }
+    }
 
-        Debug.Log("Wolf menyerang Player! Damage: " + damage);
+    PlayerHealth GetPlayerHealth(Transform target)
+    {
+        PlayerHealth ph = target.GetComponentInParent<PlayerHealth>();
+        if (ph == null)
+        {
+            ph = target.GetComponentInChildren<PlayerHealth>();
+        }
+        return ph;
     }
 
     // Dipanggil dari script PlayerShoot saat serigala terkena tembakan
@@ -131,7 +265,13 @@ public class WolfAI : MonoBehaviour
 
     void Die()
     {
+        if (isDead) return;
         isDead = true;
+
+        if (audioSource != null)
+        {
+            audioSource.Stop();
+        }
 
         // Jika punya animasi mati, aktifkan di sini
         // if (animator != null) animator.SetTrigger("Die");
@@ -140,7 +280,7 @@ public class WolfAI : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // Membantu melihat radius deteksi & serang di Scene View
+    // Membantu melihat radius deteksi, jarak serang, dan arah hadap di Scene View
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
@@ -148,5 +288,9 @@ public class WolfAI : MonoBehaviour
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
+
+        // Garis biru muda: arah depan yang dibaca script untuk menghadap player
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawRay(transform.position + Vector3.up * 0.5f, GetFacingDirection() * 2f);
     }
 }

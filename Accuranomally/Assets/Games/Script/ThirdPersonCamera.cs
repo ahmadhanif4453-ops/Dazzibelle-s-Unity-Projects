@@ -21,11 +21,17 @@ public class ThirdPersonCamera : MonoBehaviour
         cam = GetComponent<Camera>();
         currentDistance = distance;
         if (target != null) yaw = target.eulerAngles.y;
+
         Cursor.lockState = CursorLockMode.Locked;   // press Esc in the editor to free it
+        Cursor.visible = false;
     }
 
     void LateUpdate()
     {
+        // Hentikan rotasi kamera saat game di-pause/mati atau kursor sedang terbuka
+        if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked)
+            return;
+
         Mouse mouse = Mouse.current;
         if (target == null || mouse == null) return;
 
@@ -54,6 +60,10 @@ public class ThirdPersonCamera : MonoBehaviour
 
     void OnGUI()   // simple crosshair
     {
+        // Sembunyikan crosshair saat game di-pause/mati atau kursor sedang terbuka
+        if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked)
+            return;
+
         float x = Screen.width * 0.5f, y = Screen.height * 0.5f;
         GUI.DrawTexture(new Rect(x - 8, y - 1, 16, 2), Texture2D.whiteTexture);
         GUI.DrawTexture(new Rect(x - 1, y - 8, 2, 16), Texture2D.whiteTexture);

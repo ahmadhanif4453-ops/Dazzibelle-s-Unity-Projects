@@ -49,14 +49,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 0}
   rotationOffsetY: 90
-  moveSpeed: 3.5
+  moveSpeed: 2.8
   rotationSpeed: 5
+  attackRotationSpeed: 12
+  attackAngleThreshold: 15
+  snapFaceOnAttack: 1
   detectionRange: 50
-  attackRange: 2
+  attackRange: 0.4
   damage: 1
-  attackCooldown: 1.5
-  maxHealth: 3
+  attackCooldown: 2
+  maxHealth: 2
   animator: {fileID: 0}
+  audioSource: {fileID: 0}
+  attackSound: {fileID: 8300000, guid: ff6ddc9d1a10b6543a570d18d088a862, type: 3}
+  attackVolume: 1
+  idleSound: {fileID: 8300000, guid: 06d7eb3db3251344b952af34219c1afb, type: 3}
+  idleVolume: 1
+  idleMinInterval: 3
+  idleMaxInterval: 7
+  onlyPlayIdleWhenNotChasing: 0
+  use3DAudio: 1
+  maxAudioDistance: 20
 --- !u!65 &6234615893976224598
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -76,8 +89,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.7880809, y: 1, z: 0.57480955}
-  m_Center: {x: 0.6251534, y: 0, z: -1.0568283}
+  m_Size: {x: 1.7392151, y: 1, z: 0.57480955}
+  m_Center: {x: 0.6495863, y: 0, z: 0}
 --- !u!54 &5336646628531593616
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -123,7 +136,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5edcabb9c43b5d140be7a20399d82d55, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 1.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5edcabb9c43b5d140be7a20399d82d55, type: 3}
       propertyPath: m_LocalRotation.w

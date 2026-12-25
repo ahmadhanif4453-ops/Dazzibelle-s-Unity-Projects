@@ -9,13 +9,21 @@ public class WolfSpawner : MonoBehaviour
     public Transform[] spawnPoints;
 
     [Header("Pengaturan Spawn")]
-    public int maxWolves = 5;           // Jumlah maksimal wolf yang hidup bersamaan
-    public float spawnInterval = 4f;    // Jeda waktu spawn (detik)
+    public int maxWolves = 5;              // Jumlah maksimal wolf yang hidup bersamaan
+    public float initialSpawnDelay = 5f;   // Jeda awal sebelum wolf pertama muncul (detik)
+    public float spawnInterval = 4f;       // Jeda waktu spawn berikutnya (detik)
 
     private float nextSpawnTime = 0f;
 
+    void Start()
+    {
+        // Mulai jeda awal dihitung sejak scene level dibuka
+        nextSpawnTime = Time.time + initialSpawnDelay;
+    }
+
     void Update()
     {
+        if (Time.timeScale == 0f) return;
         if (wolfPrefab == null || spawnPoints == null || spawnPoints.Length == 0) return;
 
         // Hitung jumlah wolf yang sedang ada di scene

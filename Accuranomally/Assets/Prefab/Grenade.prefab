@@ -134,7 +134,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d4f6af8ad442594b9ceb583e214d406, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fuseTime: 2.5
+  fuseTime: 2
   explosionRadius: 5
   explosionDamage: 3
   explosionForce: 500

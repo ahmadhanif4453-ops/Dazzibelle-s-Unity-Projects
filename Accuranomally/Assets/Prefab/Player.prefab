@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 2017153227719725735}
   - component: {fileID: -4915700960304639397}
   - component: {fileID: 5956281742811691083}
+  - component: {fileID: 5879237678565074986}
   m_Layer: 3
   m_Name: Player
   m_TagString: Player
@@ -157,9 +158,10 @@ MonoBehaviour:
   gameOverPanel: {fileID: 0}
   playerAnimator: {fileID: 674817112944767305}
   deathAnimDuration: 2.2
-  hurtSound: {fileID: 8300000, guid: 706148ed6d7d34c49b3f90ef21a2e130, type: 3}
+  hurtSound: {fileID: 8300000, guid: dd7bb6e0f87c60047a3467dd3580732e, type: 3}
   deathSound: {fileID: 8300000, guid: 3c3ceb2afdb0e0f42a78809385118d27, type: 3}
-  scriptsToDisableOnDeath: []
+  scriptsToDisableOnDeath:
+  - {fileID: 0}
 --- !u!82 &-4915700960304639397
 AudioSource:
   m_ObjectHideFlags: 0
@@ -278,7 +280,34 @@ MonoBehaviour:
   maxGrenades: 3
   currentGrenades: 0
   infiniteGrenades: 0
-  throwSound: {fileID: 0}
+  grenadeText: {fileID: 0}
+  grenadeIcon: {fileID: 0}
+  emptyAlpha: 0.4
+  throwSound: {fileID: 8300000, guid: 8b30aeadb1ffd64408a93718e772f7e1, type: 3}
+--- !u!114 &5879237678565074986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6781794806633566571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95a9fdd5bcf4f5d48bacc5b5d3092b4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  aimCamera: {fileID: 0}
+  dashSound: {fileID: 8300000, guid: 5f61c3afb3b31d042aa213031033da73, type: 3}
+  dashDistance: 2.5
+  dashDuration: 0.18
+  dashCooldown: 1.5
+  dashForwardIfNoInput: 0
+  dashCooldownBar: {fileID: 0}
+  readyColor: {r: 1, g: 1, b: 1, a: 1}
+  cooldownColor: {r: 1, g: 1, b: 1, a: 0.4}
+  dashIcon: {fileID: 0}
+  cooldownText: {fileID: 0}
+  scriptsToDisableDuringDash: []
 --- !u!1 &8354952631132167202
 GameObject:
   m_ObjectHideFlags: 0
@@ -304,7 +333,7 @@ Transform:
   m_GameObject: {fileID: 8354952631132167202}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.25, y: -0.15, z: 0.7}
+  m_LocalPosition: {x: 0.25, y: 1.297, z: -0.559}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -416,8 +445,17 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 55
   range: 100
-  fireRate: 6
+  fireRate: 8
   damage: 1
+  magazineSize: 20
+  currentAmmo: 0
+  reloadTime: 3
+  autoReloadWhenEmpty: 1
+  reloadSound: {fileID: 8300000, guid: ec10a4160a1f8c24ab5693eb12fb2039, type: 3}
+  ammoText: {fileID: 0}
+  reloadBar: {fileID: 0}
+  playerAnimator: {fileID: 0}
+  reloadBoolName: IsReloading
   tracerColor: {r: 1, g: 0.8, b: 0.25, a: 1}
   tracerSpeed: 120
   tracerLength: 2.5
@@ -425,7 +463,7 @@ MonoBehaviour:
   flashColor: {r: 1, g: 0.65, b: 0.15, a: 1}
   flashSize: 0.12
   flashTime: 0.05
-  recoil: 0.04
+  recoil: 0.2
   shotSound: {fileID: 8300000, guid: 13e3022d96a954a47970360c065d96e8, type: 3}
   effectMaterial: {fileID: 0}
 --- !u!4 &824239133486241462 stripped

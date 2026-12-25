@@ -53,6 +53,7 @@ public class Grenade : MonoBehaviour
 
         Collider[] hits = Physics.OverlapSphere(transform.position, explosionRadius);
         HashSet<ZombieHealth> damagedZombies = new HashSet<ZombieHealth>();
+        HashSet<WolfAI> damagedWolves = new HashSet<WolfAI>();
 
         foreach (Collider col in hits)
         {
@@ -61,6 +62,13 @@ public class Grenade : MonoBehaviour
             {
                 damagedZombies.Add(zombie);
                 zombie.TakeDamage(explosionDamage);
+            }
+
+            WolfAI wolf = col.GetComponentInParent<WolfAI>();
+            if (wolf != null && !damagedWolves.Contains(wolf))
+            {
+                damagedWolves.Add(wolf);
+                wolf.TakeDamage(explosionDamage);
             }
 
             Rigidbody hitRb = col.attachedRigidbody;
@@ -94,7 +102,6 @@ public class Grenade : MonoBehaviour
 
         tempSource.Play();
 
-        
         float duration = explosionSound.length / Mathf.Max(0.1f, Mathf.Abs(explosionPitch));
         Destroy(tempAudio, duration + 0.2f);
     }

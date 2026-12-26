@@ -249,7 +249,7 @@ public class WolfAI : MonoBehaviour
         return ph;
     }
 
-    // Dipanggil dari script PlayerShoot saat serigala terkena tembakan
+    // Dipanggil dari script PlayerShoot / Grenade saat serigala terkena damage
     public void TakeDamage(int amount)
     {
         if (isDead) return;
@@ -271,6 +271,12 @@ public class WolfAI : MonoBehaviour
         if (audioSource != null)
         {
             audioSource.Stop();
+        }
+
+        // Hitung eliminasi ke LevelObjectiveManager (otomatis diabaikan pada level Collectible)
+        if (LevelObjectiveManager.Instance != null)
+        {
+            LevelObjectiveManager.Instance.RegisterKill();
         }
 
         // Jika punya animasi mati, aktifkan di sini

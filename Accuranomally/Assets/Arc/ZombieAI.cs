@@ -10,6 +10,7 @@ public class ZombieAI : MonoBehaviour
     public int attackDamage = 1;           
 
     private Transform player;
+    private PlayerHealth playerHealth;
     private NavMeshAgent agent;
     private Animator animator;
     private float lastAttackTime;
@@ -23,23 +24,30 @@ public class ZombieAI : MonoBehaviour
         if (playerObj != null)
         {
             player = playerObj.transform;
+            playerHealth = GetPlayerHealth(player);
         }
     }
 
     private void Update()
     {
-        if (player == null) return;
+        if (player == null || Time.timeScale == 0f) return;
 
-        float distanceToPlayer = Vector3.Distance(transform.position, player.position);
+        if (playerHealth != null && playerHealth.IsDead)
+        {
+            StopMoving();
+            return;
+        }
+
+        // Hitung jarak mendatar (X-Z) agar perbedaan tinggi model tidak mengacaukan jarak serang
+        Vector3 toPlayer = player.position - transform.position;
+        toPlayer.y = 0f;
+        float distanceToPlayer = toPlayer.magnitude;
 
         if (distanceToPlayer <= attackRange)
         {
-            
-            agent.isStopped = true;
-            animator.SetBool("isWalking", false);
-            FacePlayer();
+            StopMoving();
+            FacePlayer(toPlayer);
 
-            
             if (Time.time >= lastAttackTime + attackCooldown)
             {
                 AttackPlayer();
@@ -47,26 +55,40 @@ public class ZombieAI : MonoBehaviour
         }
         else if (distanceToPlayer <= detectionRange)
         {
-            
-            agent.isStopped = false;
-            agent.SetDestination(player.position);
-            animator.SetBool("isWalking", true);
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = false;
+                agent.SetDestination(player.position);
+            }
+            if (animator != null)
+            {
+                animator.SetBool("isWalking", true);
+            }
         }
         else
         {
-            
+            StopMoving();
+        }
+    }
+
+    private void StopMoving()
+    {
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
             agent.isStopped = true;
+        }
+        if (animator != null)
+        {
             animator.SetBool("isWalking", false);
         }
     }
 
-    private void FacePlayer()
+    private void FacePlayer(Vector3 toPlayer)
     {
-        Vector3 direction = (player.position - transform.position).normalized;
-        direction.y = 0f; 
-        if (direction != Vector3.zero)
+        toPlayer.y = 0f;
+        if (toPlayer.sqrMagnitude > 0.001f)
         {
-            Quaternion lookRotation = Quaternion.LookRotation(direction);
+            Quaternion lookRotation = Quaternion.LookRotation(toPlayer.normalized);
             transform.rotation = Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * 10f);
         }
     }
@@ -74,16 +96,31 @@ public class ZombieAI : MonoBehaviour
     private void AttackPlayer()
     {
         lastAttackTime = Time.time;
-        animator.SetTrigger("Attack");
+        if (animator != null)
+        {
+            animator.SetTrigger("Attack");
+        }
 
-        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+        if (playerHealth == null && player != null)
+        {
+            playerHealth = GetPlayerHealth(player);
+        }
+
         if (playerHealth != null)
         {
             playerHealth.TakeDamage(attackDamage);
         }
 
         Debug.Log("Zombie menyerang pemain! -" + attackDamage + " HP");
-        
-        
+    }
+
+    private PlayerHealth GetPlayerHealth(Transform target)
+    {
+        PlayerHealth ph = target.GetComponentInParent<PlayerHealth>();
+        if (ph == null)
+        {
+            ph = target.GetComponentInChildren<PlayerHealth>();
+        }
+        return ph;
     }
 }

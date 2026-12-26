@@ -40,19 +40,23 @@ public class ZombieHealth : MonoBehaviour
 
     private void Die()
     {
+        if (isDead) return;
         isDead = true;
 
-        
         GetComponent<ZombieAudio>()?.PlayDeathSound();
 
-        
         if (deathParticlePrefab != null)
         {
             GameObject fx = Instantiate(deathParticlePrefab, transform.position + particleOffset, Quaternion.identity);
             Destroy(fx, 2f);
         }
 
-    
+        // Hitung eliminasi ke LevelObjectiveManager (otomatis diabaikan pada level Collectible)
+        if (LevelObjectiveManager.Instance != null)
+        {
+            LevelObjectiveManager.Instance.RegisterKill();
+        }
+
         if (zombieAI != null) zombieAI.enabled = false;
         if (agent != null) agent.enabled = false;
         if (zombieCollider != null) zombieCollider.enabled = false;

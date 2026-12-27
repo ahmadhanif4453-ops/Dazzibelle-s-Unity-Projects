@@ -1,0 +1,264 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &4604783502939409551
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8972135886296806277, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8758130707067821037, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00000047683716
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -7.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8432849765304975883, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7661656490415606656, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7438017822108479620, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7014352082043747951, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -6906689482780660084, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -6484161252592673048, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -5035637644070173414, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -3579804750523454215, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -3330011176527733441, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -2768502075255136147, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1251131738560963524, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 262681546297844102, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 287482217524014226, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Name
+      value: Taruna_Fixed
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030033466171045661, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1211394164221921594, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1249580458241949860, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2505222138176751841, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3010565772580488027, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3038181363551017796, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3070896059766017710, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3173921230347369849, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3182346086228016777, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4511609062145243629, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5753307592803800006, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: bbb28dd80efdf1c488b813a040de6ce8, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6639203410859446040, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6840849473095324456, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7319080213864584727, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2339945018006384654}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 35403912556399418}
+  m_SourcePrefab: {fileID: 100100000, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+--- !u!1 &3685655210799493598 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+  m_PrefabInstance: {fileID: 4604783502939409551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!143 &2339945018006384654
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3685655210799493598}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 1.84
+  m_Radius: 0.35
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0.92, z: 0}
+--- !u!114 &35403912556399418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3685655210799493598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b9ab5e014857de4a849fb77e3fba10b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 0}
+  animator: {fileID: 7966286765349204254}
+  promptUI: {fileID: 0}
+  dialoguePanel: {fileID: 0}
+  dialogueText: {fileID: 0}
+  interactRange: 3
+  dialogueCamBackOffset: 1.2
+  dialogueCamSideOffset: 1.8
+  dialogueCamObstacleMask:
+    serializedVersion: 2
+    m_Bits: 55
+  dialogueLines:
+  - 'Alex: Taruna! Banyak Wolf dan Possessed Archeologist di depan, bantu aku!'
+  - 'Taruna: Tenang, Alex. Aku di belakangmu. Ayo habisi mereka!'
+  moveSpeed: 4.2
+  rotationSpeed: 10
+  gravity: -20
+  followStopDistance: 2.5
+  enemyDetectRange: 18
+  attackRange: 1.6
+  attackDamage: 1
+  attackCooldown: 1.2
+  maxHealth: 10
+  destroyAfterDeathDelay: 4.2
+--- !u!95 &7966286765349204254 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 64d85703c3d04d64d961738b0622a1fa, type: 3}
+  m_PrefabInstance: {fileID: 4604783502939409551}
+  m_PrefabAsset: {fileID: 0}

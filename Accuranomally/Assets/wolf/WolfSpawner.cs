@@ -9,24 +9,22 @@ public class WolfSpawner : MonoBehaviour
     public Transform[] spawnPoints;
 
     [Header("Pengaturan Spawn")]
-    public int maxWolves = 5;              // Jumlah maksimal wolf yang hidup bersamaan
-    public float initialSpawnDelay = 5f;   // Jeda awal sebelum wolf pertama muncul (detik)
-    public float spawnInterval = 4f;       // Jeda waktu spawn berikutnya (detik)
+    public int maxWolves = 5;
+    public float initialSpawnDelay = 5f;
+    public float spawnInterval = 4f;
 
     private float nextSpawnTime = 0f;
 
     void Start()
     {
-        // Mulai jeda awal dihitung sejak scene level dibuka
         nextSpawnTime = Time.time + initialSpawnDelay;
     }
 
     void Update()
     {
-        if (Time.timeScale == 0f) return;
+        if (Time.timeScale == 0f || TarunaCompanion.IsDialogueActive) return;
         if (wolfPrefab == null || spawnPoints == null || spawnPoints.Length == 0) return;
 
-        // Hitung jumlah wolf yang sedang ada di scene
         int currentWolves = GameObject.FindObjectsByType<WolfAI>(FindObjectsSortMode.None).Length;
 
         if (Time.time >= nextSpawnTime && currentWolves < maxWolves)
@@ -38,7 +36,6 @@ public class WolfSpawner : MonoBehaviour
 
     void SpawnWolf()
     {
-        // Pilih salah satu titik spawn secara acak dari daftar
         int randomIndex = Random.Range(0, spawnPoints.Length);
         Transform point = spawnPoints[randomIndex];
 
@@ -48,7 +45,6 @@ public class WolfSpawner : MonoBehaviour
         }
     }
 
-    // Menampilkan penanda lingkaran hijau di setiap titik spawn di Scene View
     void OnDrawGizmos()
     {
         if (spawnPoints == null) return;

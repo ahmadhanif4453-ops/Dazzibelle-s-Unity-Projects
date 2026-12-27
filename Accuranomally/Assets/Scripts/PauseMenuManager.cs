@@ -34,6 +34,8 @@ public class PauseMenuManager : MonoBehaviour
 
     private void Update()
     {
+        if (!IsPaused && TarunaCompanion.IsDialogueActive) return;
+
         if (IsEscapePressed())
         {
             if (IsPaused)

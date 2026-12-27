@@ -4,10 +4,10 @@ using UnityEngine.AI;
 public class ZombieAI : MonoBehaviour
 {
     [Header("Pengaturan Deteksi & Serangan")]
-    public float detectionRange = 15f;     
-    public float attackRange = 1.8f;       
-    public float attackCooldown = 1.5f;    
-    public int attackDamage = 1;           
+    public float detectionRange = 15f;
+    public float attackRange = 1.8f;
+    public float attackCooldown = 1.5f;
+    public int attackDamage = 1;
 
     private Transform player;
     private PlayerHealth playerHealth;
@@ -30,35 +30,41 @@ public class ZombieAI : MonoBehaviour
 
     private void Update()
     {
-        if (player == null || Time.timeScale == 0f) return;
+        if (Time.timeScale == 0f) return;
 
-        if (playerHealth != null && playerHealth.IsDead)
+        if (TarunaCompanion.IsDialogueActive)
         {
             StopMoving();
             return;
         }
 
-        // Hitung jarak mendatar (X-Z) agar perbedaan tinggi model tidak mengacaukan jarak serang
-        Vector3 toPlayer = player.position - transform.position;
-        toPlayer.y = 0f;
-        float distanceToPlayer = toPlayer.magnitude;
-
-        if (distanceToPlayer <= attackRange)
+        Transform activeTarget = GetCurrentTarget(out TarunaCompanion tarunaTarget);
+        if (activeTarget == null)
         {
             StopMoving();
-            FacePlayer(toPlayer);
+            return;
+        }
+
+        Vector3 toTarget = activeTarget.position - transform.position;
+        toTarget.y = 0f;
+        float distanceToTarget = toTarget.magnitude;
+
+        if (distanceToTarget <= attackRange)
+        {
+            StopMoving();
+            FaceTarget(toTarget);
 
             if (Time.time >= lastAttackTime + attackCooldown)
             {
-                AttackPlayer();
+                AttackTarget(tarunaTarget);
             }
         }
-        else if (distanceToPlayer <= detectionRange)
+        else if (distanceToTarget <= detectionRange)
         {
             if (agent != null && agent.enabled && agent.isOnNavMesh)
             {
                 agent.isStopped = false;
-                agent.SetDestination(player.position);
+                agent.SetDestination(activeTarget.position);
             }
             if (animator != null)
             {
@@ -69,6 +75,37 @@ public class ZombieAI : MonoBehaviour
         {
             StopMoving();
         }
+    }
+
+    private Transform GetCurrentTarget(out TarunaCompanion tarunaTarget)
+    {
+        tarunaTarget = null;
+        bool playerAlive = player != null && (playerHealth == null || !playerHealth.IsDead);
+        TarunaCompanion taruna = TarunaCompanion.ActiveCombatant;
+        bool tarunaAlive = taruna != null && !taruna.IsDead;
+
+        if (playerAlive && tarunaAlive)
+        {
+            Vector3 dp = player.position - transform.position;
+            dp.y = 0f;
+            Vector3 dt = taruna.transform.position - transform.position;
+            dt.y = 0f;
+
+            if (dt.sqrMagnitude < dp.sqrMagnitude)
+            {
+                tarunaTarget = taruna;
+                return taruna.transform;
+            }
+            return player;
+        }
+
+        if (tarunaAlive)
+        {
+            tarunaTarget = taruna;
+            return taruna.transform;
+        }
+
+        return playerAlive ? player : null;
     }
 
     private void StopMoving()
@@ -83,22 +120,28 @@ public class ZombieAI : MonoBehaviour
         }
     }
 
-    private void FacePlayer(Vector3 toPlayer)
+    private void FaceTarget(Vector3 toTarget)
     {
-        toPlayer.y = 0f;
-        if (toPlayer.sqrMagnitude > 0.001f)
+        toTarget.y = 0f;
+        if (toTarget.sqrMagnitude > 0.001f)
         {
-            Quaternion lookRotation = Quaternion.LookRotation(toPlayer.normalized);
+            Quaternion lookRotation = Quaternion.LookRotation(toTarget.normalized);
             transform.rotation = Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * 10f);
         }
     }
 
-    private void AttackPlayer()
+    private void AttackTarget(TarunaCompanion tarunaTarget)
     {
         lastAttackTime = Time.time;
         if (animator != null)
         {
             animator.SetTrigger("Attack");
+        }
+
+        if (tarunaTarget != null)
+        {
+            tarunaTarget.TakeEnemyDamage(attackDamage);
+            return;
         }
 
         if (playerHealth == null && player != null)
@@ -110,8 +153,6 @@ public class ZombieAI : MonoBehaviour
         {
             playerHealth.TakeDamage(attackDamage);
         }
-
-        Debug.Log("Zombie menyerang pemain! -" + attackDamage + " HP");
     }
 
     private PlayerHealth GetPlayerHealth(Transform target)

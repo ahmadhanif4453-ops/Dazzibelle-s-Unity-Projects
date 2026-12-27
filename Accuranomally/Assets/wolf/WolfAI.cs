@@ -12,12 +12,12 @@ public class WolfAI : MonoBehaviour
     [Header("Pergerakan")]
     public float moveSpeed = 3.5f;
     public float rotationSpeed = 5f;
-    public float attackRotationSpeed = 12f;      // Kecepatan putar lebih cepat saat di jarak serang
+    public float attackRotationSpeed = 12f;
     [Range(1f, 90f)]
-    public float attackAngleThreshold = 15f;     // Maksimal selisih sudut sebelum boleh menyerang
-    public bool snapFaceOnAttack = true;         // Langsung kunci arah hadap tepat saat menyerang
-    public float detectionRange = 15f;           // Jarak mulai mengejar
-    public float attackRange = 1.2f;             // Jarak mulai menyerang
+    public float attackAngleThreshold = 15f;
+    public bool snapFaceOnAttack = true;
+    public float detectionRange = 15f;
+    public float attackRange = 1.2f;
 
     [Header("Serangan")]
     public int damage = 1;
@@ -58,7 +58,6 @@ public class WolfAI : MonoBehaviour
     {
         currentHealth = maxHealth;
 
-        // Otomatis mencari objek dengan Tag "Player" jika belum diisi di Inspector
         if (player == null)
         {
             GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
@@ -73,7 +72,6 @@ public class WolfAI : MonoBehaviour
             playerHealth = GetPlayerHealth(player);
         }
 
-        // Setup AudioSource otomatis
         if (audioSource == null)
         {
             audioSource = GetComponent<AudioSource>();
@@ -90,41 +88,38 @@ public class WolfAI : MonoBehaviour
         audioSource.minDistance = 2f;
         audioSource.maxDistance = maxAudioDistance;
 
-        // Acak jeda awal agar semua wolf yang spawn tidak bersuara bersamaan
         float maxDelay = Mathf.Max(0f, Mathf.Max(idleMinInterval, idleMaxInterval));
         nextIdleSoundTime = Time.time + (maxDelay > 0f ? Random.Range(0f, Mathf.Min(2f, maxDelay)) : 0f);
     }
 
     void Update()
     {
-        if (isDead || player == null || Time.timeScale == 0f) return;
+        if (isDead || Time.timeScale == 0f) return;
 
-        if (playerHealth != null && playerHealth.IsDead)
+        if (TarunaCompanion.IsDialogueActive)
         {
-            if (animator != null)
-            {
-                animator.SetBool("IsRunning", false);
-            }
-            if (audioSource != null)
-            {
-                audioSource.Stop();
-            }
+            if (animator != null) animator.SetBool("IsRunning", false);
             return;
         }
 
-        // Hitung jarak mendatar (X-Z) agar perbedaan tinggi model tidak menambah jarak serang
-        Vector3 toPlayer = player.position - transform.position;
-        toPlayer.y = 0f;
-        float distance = toPlayer.magnitude;
+        Transform activeTarget = GetCurrentTarget(out TarunaCompanion tarunaTarget);
+        if (activeTarget == null)
+        {
+            if (animator != null) animator.SetBool("IsRunning", false);
+            if (audioSource != null) audioSource.Stop();
+            return;
+        }
+
+        Vector3 toTarget = activeTarget.position - transform.position;
+        toTarget.y = 0f;
+        float distance = toTarget.magnitude;
         bool isChasing = distance <= detectionRange;
 
-        // Jika player dalam jangkauan deteksi
         if (isChasing)
         {
-            Vector3 direction = distance > 0.001f ? toPlayer / distance : Vector3.zero;
+            Vector3 direction = distance > 0.001f ? toTarget / distance : Vector3.zero;
             Quaternion targetRotation = transform.rotation;
 
-            // Putar arah Wolf menghadap Player (hanya sumbu Y agar tidak miring)
             if (direction != Vector3.zero)
             {
                 targetRotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0f, rotationOffsetY, 0f);
@@ -132,48 +127,58 @@ public class WolfAI : MonoBehaviour
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * currentRotSpeed);
             }
 
-            // Jika belum sampai jarak serang, bergerak maju mengejar player
             if (distance > attackRange)
             {
                 transform.position += direction * moveSpeed * Time.deltaTime;
-
-                if (animator != null)
-                {
-                    animator.SetBool("IsRunning", true);
-                }
+                if (animator != null) animator.SetBool("IsRunning", true);
             }
             else
             {
-                // Sudah di jarak serang -> berhenti, pastikan sudah menghadap player sebelum menyerang
-                if (animator != null)
-                {
-                    animator.SetBool("IsRunning", false);
-                }
+                if (animator != null) animator.SetBool("IsRunning", false);
+                float angleToTarget = direction != Vector3.zero ? Vector3.Angle(GetFacingDirection(), direction) : 0f;
 
-                float angleToPlayer = direction != Vector3.zero ? Vector3.Angle(GetFacingDirection(), direction) : 0f;
-
-                if (Time.time >= nextAttackTime && angleToPlayer <= attackAngleThreshold)
+                if (Time.time >= nextAttackTime && angleToTarget <= attackAngleThreshold)
                 {
                     if (snapFaceOnAttack && direction != Vector3.zero)
-                    {
                         transform.rotation = targetRotation;
-                    }
 
-                    Attack();
+                    Attack(tarunaTarget);
                     nextAttackTime = Time.time + attackCooldown;
                 }
             }
         }
         else
         {
-            if (animator != null)
-            {
-                animator.SetBool("IsRunning", false);
-            }
+            if (animator != null) animator.SetBool("IsRunning", false);
         }
 
-        // Dipanggil setelah logika Attack agar suara idle tidak menimpa suara serangan
         HandleIdleSound(isChasing);
+    }
+
+    Transform GetCurrentTarget(out TarunaCompanion tarunaTarget)
+    {
+        tarunaTarget = null;
+        bool playerAlive = player != null && (playerHealth == null || !playerHealth.IsDead);
+        TarunaCompanion taruna = TarunaCompanion.ActiveCombatant;
+        bool tarunaAlive = taruna != null && !taruna.IsDead;
+
+        if (playerAlive && tarunaAlive)
+        {
+            Vector3 dp = player.position - transform.position; dp.y = 0f;
+            Vector3 dt = taruna.transform.position - transform.position; dt.y = 0f;
+            if (dt.sqrMagnitude < dp.sqrMagnitude)
+            {
+                tarunaTarget = taruna;
+                return taruna.transform;
+            }
+            return player;
+        }
+        if (tarunaAlive)
+        {
+            tarunaTarget = taruna;
+            return taruna.transform;
+        }
+        return playerAlive ? player : null;
     }
 
     Vector3 GetFacingDirection()
@@ -200,7 +205,6 @@ public class WolfAI : MonoBehaviour
     {
         if (attackSound == null || audioSource == null) return;
 
-        // Hentikan suara idle yang sedang berbunyi agar suara serangan terdengar jelas
         audioSource.Stop();
         audioSource.pitch = Random.Range(0.95f, 1.05f);
         audioSource.PlayOneShot(attackSound, attackVolume);
@@ -214,29 +218,22 @@ public class WolfAI : MonoBehaviour
         nextIdleSoundTime = Time.time + Random.Range(minDelay, maxDelay);
     }
 
-    void Attack()
+    void Attack(TarunaCompanion tarunaTarget)
     {
-        if (animator != null)
-        {
-            animator.SetTrigger("Attack");
-        }
-
+        if (animator != null) animator.SetTrigger("Attack");
         PlayAttackSound();
 
-        if (playerHealth == null && player != null)
+        if (tarunaTarget != null)
         {
-            playerHealth = GetPlayerHealth(player);
+            tarunaTarget.TakeEnemyDamage(damage);
+            return;
         }
 
+        if (playerHealth == null && player != null)
+            playerHealth = GetPlayerHealth(player);
+
         if (playerHealth != null)
-        {
             playerHealth.TakeDamage(damage);
-            Debug.Log("Wolf menyerang Player! Damage: " + damage);
-        }
-        else
-        {
-            Debug.LogWarning("Komponen PlayerHealth tidak ditemukan pada objek Player!");
-        }
     }
 
     PlayerHealth GetPlayerHealth(Transform target)
@@ -249,13 +246,11 @@ public class WolfAI : MonoBehaviour
         return ph;
     }
 
-    // Dipanggil dari script PlayerShoot / Grenade saat serigala terkena damage
     public void TakeDamage(int amount)
     {
         if (isDead) return;
 
         currentHealth -= amount;
-        Debug.Log("Wolf terkena tembakan! Sisa HP: " + currentHealth);
 
         if (currentHealth <= 0)
         {
@@ -267,26 +262,16 @@ public class WolfAI : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
+        enabled = false;
 
         if (audioSource != null)
         {
             audioSource.Stop();
         }
 
-        // Hitung eliminasi ke LevelObjectiveManager (otomatis diabaikan pada level Collectible)
-        if (LevelObjectiveManager.Instance != null)
-        {
-            LevelObjectiveManager.Instance.RegisterKill();
-        }
-
-        // Jika punya animasi mati, aktifkan di sini
-        // if (animator != null) animator.SetTrigger("Die");
-
-        Debug.Log("Wolf mati!");
         Destroy(gameObject);
     }
 
-    // Membantu melihat radius deteksi, jarak serang, dan arah hadap di Scene View
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
@@ -295,7 +280,6 @@ public class WolfAI : MonoBehaviour
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
 
-        // Garis biru muda: arah depan yang dibaca script untuk menghadap player
         Gizmos.color = Color.cyan;
         Gizmos.DrawRay(transform.position + Vector3.up * 0.5f, GetFacingDirection() * 2f);
     }

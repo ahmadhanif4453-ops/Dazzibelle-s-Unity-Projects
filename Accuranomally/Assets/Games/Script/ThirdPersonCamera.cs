@@ -4,14 +4,14 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Camera))]
 public class ThirdPersonCamera : MonoBehaviour
 {
-    public Transform target;                                  // the player
-    public Vector3 shoulder = new Vector3(0.55f, 1.6f, 0f);   // right, up
+    public Transform target;
+    public Vector3 shoulder = new Vector3(0.55f, 1.6f, 0f);
     public float distance = 3f;
     public float aimDistance = 1.6f;
     public float normalFov = 60f;
     public float aimFov = 45f;
     public float sensitivity = 0.12f;
-    public LayerMask obstacleMask = ~0;                       // exclude the Player layer
+    public LayerMask obstacleMask = ~0;
 
     Camera cam;
     float yaw, pitch = 10f, currentDistance;
@@ -22,14 +22,13 @@ public class ThirdPersonCamera : MonoBehaviour
         currentDistance = distance;
         if (target != null) yaw = target.eulerAngles.y;
 
-        Cursor.lockState = CursorLockMode.Locked;   // press Esc in the editor to free it
+        Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
     void LateUpdate()
     {
-        // Hentikan rotasi kamera saat game di-pause/mati atau kursor sedang terbuka
-        if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked)
+        if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked || TarunaCompanion.IsDialogueActive)
             return;
 
         Mouse mouse = Mouse.current;
@@ -49,7 +48,6 @@ public class ThirdPersonCamera : MonoBehaviour
         Vector3 pivot = head + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * shoulder.x;
         Vector3 desired = pivot - rotation * Vector3.forward * currentDistance;
 
-        // pull the camera in when a wall is in the way
         Vector3 offset = desired - head;
         if (Physics.SphereCast(head, 0.2f, offset.normalized, out RaycastHit hit,
                                offset.magnitude, obstacleMask, QueryTriggerInteraction.Ignore))
@@ -58,10 +56,9 @@ public class ThirdPersonCamera : MonoBehaviour
         transform.SetPositionAndRotation(desired, rotation);
     }
 
-    void OnGUI()   // simple crosshair
+    void OnGUI()
     {
-        // Sembunyikan crosshair saat game di-pause/mati atau kursor sedang terbuka
-        if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked)
+        if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked || TarunaCompanion.IsDialogueActive)
             return;
 
         float x = Screen.width * 0.5f, y = Screen.height * 0.5f;

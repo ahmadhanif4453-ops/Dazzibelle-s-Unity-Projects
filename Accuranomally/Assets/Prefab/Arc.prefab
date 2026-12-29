@@ -168,7 +168,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 2
+  m_Speed: 3
   m_Acceleration: 6
   avoidancePriority: 50
   m_AngularSpeed: 360
@@ -215,9 +215,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2203f9ce91efa9e4ab461969620cebe1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  detectionRange: 13
+  detectionRange: 12
   attackRange: 1.8
-  attackCooldown: 1.5
+  attackCooldown: 1
   attackDamage: 1
 --- !u!114 &868759983303890129
 MonoBehaviour:

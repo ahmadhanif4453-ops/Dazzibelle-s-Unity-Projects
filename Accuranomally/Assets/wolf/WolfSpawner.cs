@@ -13,6 +13,10 @@ public class WolfSpawner : MonoBehaviour
     public float initialSpawnDelay = 5f;
     public float spawnInterval = 4f;
 
+    [Header("Pause Saat Dialog")]
+    [Tooltip("Jeda timer dan proses spawn serigala selama dialog NPC berlangsung")]
+    public bool pauseDuringDialogue = true;
+
     private float nextSpawnTime = 0f;
 
     void Start()
@@ -22,7 +26,21 @@ public class WolfSpawner : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale == 0f || TarunaCompanion.IsDialogueActive) return;
+        if (Time.timeScale == 0f) return;
+
+        // Hentikan spawn jika level sudah selesai (termasuk selama jeda fadeDelay VictoryPanel)
+        if (LevelObjectiveManager.Instance != null && LevelObjectiveManager.Instance.IsCompleted) return;
+
+        bool isDialogueActive = pauseDuringDialogue &&
+            (QuestNPC.IsDialogueActive || TarunaCompanion.IsDialogueActive);
+
+        if (isDialogueActive)
+        {
+            // Geser timer agar initialSpawnDelay dan spawnInterval ikut membeku selama dialog
+            nextSpawnTime += Time.deltaTime;
+            return;
+        }
+
         if (wolfPrefab == null || spawnPoints == null || spawnPoints.Length == 0) return;
 
         int currentWolves = GameObject.FindObjectsByType<WolfAI>(FindObjectsSortMode.None).Length;

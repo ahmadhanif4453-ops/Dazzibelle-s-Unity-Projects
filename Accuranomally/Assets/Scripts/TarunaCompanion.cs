@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
@@ -49,6 +51,21 @@ public class TarunaCompanion : MonoBehaviour
     public int maxHealth = 10;
     public float destroyAfterDeathDelay = 4.2f;
 
+    [Header("Suara Serangan (Audio)")]
+    [Tooltip("Boleh dikosongkan, script akan mencari atau membuat AudioSource otomatis")]
+    public AudioSource audioSource;
+    public AudioClip punchSound;
+    [Tooltip("Opsional: jika kosong akan otomatis memakai Punch Sound")]
+    public AudioClip kickSound;
+    [Range(0f, 1f)] public float attackVolume = 1f;
+    [Tooltip("Jeda sebelum suara berbunyi agar pas dengan frame pukulan/tendangan animasi (detik)")]
+    public float attackSoundDelay = 0f;
+    public bool use3DAudio = true;
+    public float minAudioDistance = 2f;
+    public float maxAudioDistance = 20f;
+    [Tooltip("Opsional: sambungkan ke AudioMixerGroup jika menggunakan Audio Mixer")]
+    public AudioMixerGroup outputMixerGroup;
+
     public bool IsDead => isDead;
 
     CharacterController controller;
@@ -93,6 +110,8 @@ public class TarunaCompanion : MonoBehaviour
             playerHealth = player.GetComponentInParent<PlayerHealth>() ?? player.GetComponentInChildren<PlayerHealth>();
         }
 
+        SetupAudioSource();
+
         if (promptUI != null) promptUI.SetActive(false);
         if (dialoguePanel != null) dialoguePanel.SetActive(false);
 
@@ -100,6 +119,27 @@ public class TarunaCompanion : MonoBehaviour
         Debug.Assert(animator != null, "TarunaCompanion: Animator Taruna belum terpasang.", this);
         Debug.Assert(dialoguePanel != null && dialogueText != null, "TarunaCompanion: UI Dialog belum dihubungkan.", this);
         Debug.Assert(gameObject.layer != LayerMask.NameToLayer("Default"), "TarunaCompanion: pindahkan Taruna ke Layer 'Ally' agar bebas friendly fire.", this);
+    }
+
+    void SetupAudioSource()
+    {
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+                audioSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        audioSource.playOnAwake = false;
+        audioSource.loop = false;
+        audioSource.volume = 1f;
+        audioSource.spatialBlend = use3DAudio ? 1f : 0f;
+        audioSource.rolloffMode = AudioRolloffMode.Linear;
+        audioSource.minDistance = minAudioDistance;
+        audioSource.maxDistance = maxAudioDistance;
+
+        if (outputMixerGroup != null)
+            audioSource.outputAudioMixerGroup = outputMixerGroup;
     }
 
     void Update()
@@ -362,6 +402,8 @@ public class TarunaCompanion : MonoBehaviour
         useKick = !useKick;
         if (animator != null) animator.SetTrigger(useKick ? "Kick" : "Punch");
 
+        PlayAttackSound(useKick);
+
         WolfAI wolf = target.GetComponentInParent<WolfAI>() ?? target.GetComponentInChildren<WolfAI>();
         if (wolf != null)
         {
@@ -374,6 +416,35 @@ public class TarunaCompanion : MonoBehaviour
         {
             zombie.TakeDamage(attackDamage);
         }
+    }
+
+    void PlayAttackSound(bool isKick)
+    {
+        AudioClip clip = isKick
+            ? (kickSound != null ? kickSound : punchSound)
+            : (punchSound != null ? punchSound : kickSound);
+
+        if (clip == null || audioSource == null) return;
+
+        if (attackSoundDelay > 0f)
+            StartCoroutine(PlayAttackSoundDelayed(clip, attackSoundDelay));
+        else
+            PlayOneShotWithPitch(clip);
+    }
+
+    IEnumerator PlayAttackSoundDelayed(AudioClip clip, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (isDead || (playerHealth != null && playerHealth.IsDead) || clip == null || audioSource == null)
+            yield break;
+
+        PlayOneShotWithPitch(clip);
+    }
+
+    void PlayOneShotWithPitch(AudioClip clip)
+    {
+        audioSource.pitch = Random.Range(0.92f, 1.08f);
+        audioSource.PlayOneShot(clip, attackVolume);
     }
 
     public void TakeEnemyDamage(int amount)
@@ -389,6 +460,9 @@ public class TarunaCompanion : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
+
+        StopAllCoroutines();
+        if (audioSource != null) audioSource.Stop();
 
         if (ActiveCombatant == this) ActiveCombatant = null;
         if (promptUI != null) promptUI.SetActive(false);

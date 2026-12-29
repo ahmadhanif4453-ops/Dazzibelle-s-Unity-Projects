@@ -23,8 +23,24 @@ public class LevelObjectiveManager : MonoBehaviour
     [Tooltip("Khusus Collectible: otomatis samakan target dengan jumlah DocumentItem di scene")]
     public bool autoCountCollectiblesInScene = false;
 
+    [Header("Opsi Lapor ke NPC (Khusus Level 4)")]
+    [Tooltip("Jika dicentang, saat target tercapai misi belum selesai sebelum melapor kembali ke NPC")]
+    public bool requireTurnInToComplete = false;
+    [Tooltip("Opsional: sembunyikan ObjectiveHUD sampai dialog awal dengan NPC selesai")]
+    public bool startObjectiveHUDHidden = false;
+    [Tooltip("Ubah warna angka objektif saat target sudah penuh dan siap lapor ke NPC")]
+    public bool highlightTextWhenReady = true;
+    public Color readyToTurnInTextColor = new Color(0.4f, 1f, 0.55f, 1f);
+
     private int currentAmount = 0;
     private bool isCompleted = false;
+    private Color defaultObjectiveTextColor = Color.white;
+    private bool hasCachedTextColor = false;
+
+    public int CurrentAmount => currentAmount;
+    public int TargetAmount => targetAmount;
+    public bool IsTargetReached => currentAmount >= targetAmount;
+    public bool IsCompleted => isCompleted;
 
     [Header("Icon & UI Objektif")]
     public Image objectiveIcon;
@@ -62,6 +78,7 @@ public class LevelObjectiveManager : MonoBehaviour
             return;
         }
         Instance = this;
+        CacheObjectiveTextColor();
     }
 
     void OnValidate()
@@ -75,6 +92,8 @@ public class LevelObjectiveManager : MonoBehaviour
 
     void Start()
     {
+        CacheObjectiveTextColor();
+
         if (objectiveType == ObjectiveType.Collectible && autoCountCollectiblesInScene)
         {
             int found = FindObjectsByType<CollectibleItem>(FindObjectsSortMode.None).Length;
@@ -94,11 +113,26 @@ public class LevelObjectiveManager : MonoBehaviour
 
         if (objectiveHUD != null)
         {
-            objectiveHUD.SetActive(true);
+            objectiveHUD.SetActive(!startObjectiveHUDHidden);
         }
 
         ApplyObjectiveIcon();
         UpdateUI();
+    }
+
+    void CacheObjectiveTextColor()
+    {
+        if (!hasCachedTextColor && objectiveText != null)
+        {
+            defaultObjectiveTextColor = objectiveText.color;
+            hasCachedTextColor = true;
+        }
+    }
+
+    public void SetObjectiveHUDVisible(bool visible)
+    {
+        if (isCompleted || objectiveHUD == null) return;
+        objectiveHUD.SetActive(visible);
     }
 
     // Dipanggil oleh CollectibleItem.cs
@@ -115,6 +149,13 @@ public class LevelObjectiveManager : MonoBehaviour
         AddProgress(1);
     }
 
+    // Dipanggil oleh QuestNPC.cs setelah dialog penutup selesai
+    public void CompleteLevelFromNPC()
+    {
+        if (isCompleted || currentAmount < targetAmount) return;
+        CompleteLevel();
+    }
+
     void AddProgress(int amount)
     {
         currentAmount = Mathf.Min(currentAmount + amount, targetAmount);
@@ -123,7 +164,14 @@ public class LevelObjectiveManager : MonoBehaviour
 
         if (currentAmount >= targetAmount)
         {
-            CompleteLevel();
+            if (!requireTurnInToComplete)
+            {
+                CompleteLevel();
+            }
+            else
+            {
+                Debug.Log("Target objektif tercapai! Kembali ke NPC untuk menyelesaikan misi.");
+            }
         }
     }
 
@@ -143,9 +191,13 @@ public class LevelObjectiveManager : MonoBehaviour
 
     void UpdateUI()
     {
-        if (objectiveText != null)
+        if (objectiveText == null) return;
+
+        objectiveText.text = $"{currentAmount}/{targetAmount}";
+        if (hasCachedTextColor)
         {
-            objectiveText.text = $"{currentAmount}/{targetAmount}";
+            bool readyToTurnIn = requireTurnInToComplete && highlightTextWhenReady && currentAmount >= targetAmount;
+            objectiveText.color = readyToTurnIn ? readyToTurnInTextColor : defaultObjectiveTextColor;
         }
     }
 
@@ -156,7 +208,6 @@ public class LevelObjectiveManager : MonoBehaviour
 
         if (freezeAfterDelay)
         {
-            // Hentikan musuh selama jeda agar pemain tidak terkena serangan setelah objektif selesai
             FreezeEnemies();
         }
         else
@@ -180,23 +231,17 @@ public class LevelObjectiveManager : MonoBehaviour
         if (fadeDelay > 0f)
         {
             if (freezeAfterDelay)
-            {
                 yield return new WaitForSeconds(fadeDelay);
-            }
             else
-            {
                 yield return new WaitForSecondsRealtime(fadeDelay);
-            }
         }
 
-        // Cegah VictoryPanel muncul jika pemain ternyata mati di frame yang sama
         PlayerHealth playerHealth = FindFirstObjectByType<PlayerHealth>();
         if (playerHealth != null && playerHealth.IsDead)
         {
             yield break;
         }
 
-        // Bekukan gameplay, bebaskan kursor, dan sembunyikan ObjectiveHUD saat panel mulai muncul
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         Time.timeScale = 0f;

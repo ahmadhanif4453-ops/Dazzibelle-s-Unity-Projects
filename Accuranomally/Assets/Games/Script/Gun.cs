@@ -100,6 +100,7 @@ public class Gun : MonoBehaviour
     void OnDisable()
     {
         if (isReloading) CancelReload();
+        if (flash != null) flash.gameObject.SetActive(false);
     }
 
     void LateUpdate()
@@ -176,7 +177,15 @@ public class Gun : MonoBehaviour
         if (Physics.Raycast(muzzle.position, direction, out RaycastHit hit, length, hitMask, QueryTriggerInteraction.Ignore))
         {
             end = hit.point;
-            hit.collider.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+            FinalBossAI boss = hit.collider.GetComponentInParent<FinalBossAI>();
+            if (boss != null)
+            {
+                boss.TakeDamage(damage);
+            }
+            else
+            {
+                hit.collider.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+            }
             StartCoroutine(Impact(hit.point + hit.normal * 0.03f));
         }
 

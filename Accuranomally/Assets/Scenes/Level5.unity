@@ -2341,6 +2341,10 @@ PrefabInstance:
       value: Ambience Manager
       objectReference: {fileID: 0}
     - target: {fileID: 3315718570045827693, guid: edf2131fff4434a4f917146f35520363, type: 3}
+      propertyPath: volume
+      value: 0.246
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315718570045827693, guid: edf2131fff4434a4f917146f35520363, type: 3}
       propertyPath: ambienceClip
       value: 
       objectReference: {fileID: 8300000, guid: 30e2a4d4be95e5046830447a271395b7, type: 3}
